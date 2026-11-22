@@ -11,17 +11,17 @@ Prerequisites:
 
 ### Latest release (recommended)
 ```bash
-    cargo install --locked fser
+cargo install --locked fser
 ```
 
 ### From source
 ```bash
-    git clone https://codeberg.org/maeromono/fser && cd fser && cargo install --path .
+cargo install --git https://codeberg.org/maeromono/fser --locked
 ```
 
 ## Usage.
 ```bash
-    fser (path to epub)
+fser (path to epub)
 ```
 
 More arguments may or may not come in future updates.

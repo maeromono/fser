@@ -34,7 +34,7 @@ pub struct Fser {
     pub page_index: usize,
     pub footer_notif: Option<String>, // currently inly used fir biikmarks..
     pub ebook_title: String,
-    pub error: Option<String>
+    pub error: Option<String>,
 }
 
 #[derive(PartialEq, Eq)]
