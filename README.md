@@ -1,4 +1,4 @@
-# fser (Fucking Simple E-Reader)
+# fser (Frankly Simplish EPUB Reader)
 
 fser is an intentionally dumbed-down, offline-only TUI EPUB reader focused on pure reading without bloat.
 
@@ -16,7 +16,7 @@ cargo install --locked fser
 
 ### From source
 ```bash
-cargo install --git https://codeberg.org/maeromono/fser --locked
+cargo install --git https://codeberg.org/maero/fser --locked
 ```
 
 ## Usage.
@@ -43,4 +43,4 @@ More arguments may or may not come in future updates.
 - [ ] ???
 
 ## License.
-GPL-3.0 only. Read more in [the license file](https://codeberg.org/maeromono/fser/src/branch/main/LICENSE.md).
+GPL-3.0 only. Read more in [the license file](https://codeberg.org/maero/fser/src/branch/main/LICENSE.md).
