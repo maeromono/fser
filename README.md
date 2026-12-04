@@ -1,9 +1,9 @@
 # fser (Frankly Simplish EPUB Reader)
 
-fser is an intentionally dumbed-down, offline-only TUI EPUB reader focused on pure reading without bloat.
+fser is an intentionally minimal, local-only terminal UI EPUB reader focused on pure reading without unnecessary bloat.
 
 ## Why?
-Because none of the existing EPUB readers met my standards. Some were Python-based or had Python dependencies, some had too many or too few features.
+Because none of the existing EPUB readers met my standards. Some were too bloated or too stripped down and I didn't wanna lean on either. This project is some sort of balance between them.
 
 ## Installation.
 Prerequisites:
@@ -41,6 +41,9 @@ More arguments may or may not come in future updates.
 - [X] Separate ebook metadata page
 - [X] Bookmarking support
 - [ ] ???
+
+## Notes.
+- fser currently assumes consistent terminal width. If you bookmark a line and then reopen fser in a thinner terminal, the bookmarks may drift. This will be resolved once I figure it out. You can help, too. [ ] ???
 
 ## License.
 GPL-3.0 only. Read more in [the license file](https://codeberg.org/maero/fser/src/branch/main/LICENSE.md).

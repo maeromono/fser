@@ -1,11 +1,11 @@
 [package]
 name = "fser"
-version = "0.5.51"
+version = "0.5.6"
 authors = ["MaeroMono"]
 edition = "2024"
 license = "GPL-3.0"
-description = "A dumbed-down TUI EPUB reader."
-repository = "https://codeberg.org/maeromono/fser"
+description = "A minimal, local-only TUI EPUB reader."
+repository = "https://codeberg.org/maero/fser"
 homepage = "https://maero.surge.sh/projects/fser/"
 readme = "README.md"
 keywords = ["tui", "epub", "reader"]
