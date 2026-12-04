@@ -38,7 +38,13 @@ pub fn handle_keys(fser: &mut Fser, key: &KeyEvent) {
         KeyCode::Char('n') => fser.next_chapter(),
         KeyCode::Char('p') => fser.prev_chapter(),
         KeyCode::Char('j') | KeyCode::Down => fser.scroll.select_next(),
+        KeyCode::Char('d') => fser
+            .scroll
+            .select(Some(fser.scroll.selected().unwrap_or_default() + 5)),
         KeyCode::Char('k') | KeyCode::Up => fser.scroll.select_previous(),
+        KeyCode::Char('u') => fser
+            .scroll
+            .select(Some(fser.scroll.selected().unwrap_or_default() - 5)),
         KeyCode::Char('g') => fser.scroll.select_first(),
         KeyCode::Char('G') => fser.scroll.select_last(),
         KeyCode::Char('m') => fser.state = FserState::Meta,
