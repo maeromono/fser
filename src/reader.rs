@@ -2,7 +2,12 @@ use std::{collections::hash_map::Entry, io::Cursor};
 
 use crossterm::event::{KeyCode, KeyEvent};
 use html2text::from_read;
-use ratatui::{Frame, layout::Rect, style::Stylize, text::Line, widgets::Paragraph};
+use ratatui::{
+    Frame,
+    layout::Rect,
+    style::{Modifier, Stylize},
+    widgets::{List, Paragraph},
+};
 
 use crate::{
     bookmark::{Bookmark, save_bookmarks},
@@ -23,34 +28,19 @@ pub fn render_reader(fser: &mut Fser, frame: &mut Frame, area: Rect) {
         fser.cached_lines = Some(lines);
         fser.cached_width = area.width;
     }
-    let Some(cur_lines) = &fser.cached_lines else {
-        return;
-    };
-    let height = area.height as usize;
-    let max_scroll = cur_lines.len().saturating_sub(height);
-    if fser.scroll as usize > max_scroll {
-        fser.scroll = max_scroll as u16;
-    }
-    let start = fser.scroll as usize;
-    let end = (start + height).min(cur_lines.len());
-    let visible: Vec<Line> = cur_lines[start..end]
-        .iter()
-        .map(|l| Line::from(l.as_str()))
-        .collect();
-    let paragraph = Paragraph::new(visible);
-    frame.render_widget(paragraph, area);
+    let list = List::new(fser.cached_lines.iter().flatten().map(String::as_str))
+        .highlight_style(Modifier::REVERSED);
+    frame.render_stateful_widget(list, area, &mut fser.scroll);
 }
 
 pub fn handle_keys(fser: &mut Fser, key: &KeyEvent) {
     match key.code {
         KeyCode::Char('n') => fser.next_chapter(),
         KeyCode::Char('p') => fser.prev_chapter(),
-        KeyCode::Char('j') | KeyCode::Down => fser.scroll = fser.scroll.saturating_add(1),
-        KeyCode::Char('d') => fser.scroll = fser.scroll.saturating_add(5),
-        KeyCode::Char('k') | KeyCode::Up => fser.scroll = fser.scroll.saturating_sub(1),
-        KeyCode::Char('u') => fser.scroll = fser.scroll.saturating_sub(5),
-        KeyCode::Char('g') => fser.scroll = 0,
-        KeyCode::Char('G') => fser.scroll = u16::MAX,
+        KeyCode::Char('j') | KeyCode::Down => fser.scroll.select_next(),
+        KeyCode::Char('k') | KeyCode::Up => fser.scroll.select_previous(),
+        KeyCode::Char('g') => fser.scroll.select_first(),
+        KeyCode::Char('G') => fser.scroll.select_last(),
         KeyCode::Char('m') => fser.state = FserState::Meta,
         KeyCode::Char('b') => add_or_remove_bookmark(fser),
         KeyCode::Char('B') => fser.state = FserState::Bookmark,
@@ -62,7 +52,7 @@ pub fn handle_keys(fser: &mut Fser, key: &KeyEvent) {
 fn add_or_remove_bookmark(fser: &mut Fser) {
     let new_bookmark = Bookmark {
         page_index: fser.page_index,
-        scroll: fser.scroll,
+        scroll: fser.scroll.selected().unwrap_or_default() as u16,
     };
     let path = fser.ebook_path.clone();
     let bookmark_added: bool;
@@ -89,9 +79,7 @@ fn add_or_remove_bookmark(fser: &mut Fser) {
         fser.send_error(format!("Cannot save bookmarks:\n{}", err));
     }
     fser.send_footer_notif(format!(
-        "B{} at {}/{}",
-        if bookmark_added { "+" } else { "-" },
-        fser.page_index,
-        fser.scroll
+        "Bookmark {}",
+        if bookmark_added { "added" } else { "deleted" },
     ));
 }

@@ -46,6 +46,7 @@ fn render_page_progress(fser: &mut Fser, frame: &mut Frame, area: Rect) {
 }
 
 fn render_read_progress(fser: &mut Fser, frame: &mut Frame, area: Rect) {
-    let progress = Paragraph::new(format!("{}Ln", fser.scroll)).right_aligned();
+    let progress =
+        Paragraph::new(format!("{}Ln", fser.scroll.selected().unwrap_or_default())).right_aligned();
     frame.render_widget(progress, area);
 }

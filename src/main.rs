@@ -48,12 +48,14 @@ fn main() {
         );
         FserSave::default()
     });
-    (fser.page_index, fser.scroll) = fser
+    let scroll_ind: u16;
+    (fser.page_index, scroll_ind) = fser
         .bookmarks
         .last_state
         .get(&path_string)
         .map(|b| (b.page_index, b.scroll))
         .unwrap_or_else(|| (0, 0));
+    fser.scroll.select(Some(scroll_ind as usize));
     fser.current_content = fser.load_chapter();
     if let Err(err) = run(|term| fser.run(term)) {
         eprintln!("!! Terminal error: {}", err);

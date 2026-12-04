@@ -26,7 +26,7 @@ pub struct Fser {
     pub ebook_path: String,
     pub bookmarks: FserSave,
     pub bookmarks_list: ListState,
-    pub scroll: u16,
+    pub scroll: ListState,
     pub current_content: Option<String>,
     pub cached_lines: Option<Vec<String>>,
     pub cached_width: u16,
@@ -75,7 +75,7 @@ impl Fser {
             ebook_path: path,
             bookmarks: FserSave::default(),
             bookmarks_list: ListState::default().with_selected(Some(0)),
-            scroll: 0,
+            scroll: ListState::default(),
             current_content: None,
             cached_lines: None,
             cached_width: 0,
@@ -102,14 +102,14 @@ impl Fser {
             return;
         }
         self.page_index = index;
-        self.scroll = 0;
+        self.scroll.select_first();
         self.refresh_content();
     }
 
     pub fn next_chapter(&mut self) {
         if self.page_index + 1 < self.spine_len() {
             self.page_index += 1;
-            self.scroll = 0;
+            self.scroll.select_first();
             self.refresh_content();
         }
     }
@@ -117,7 +117,7 @@ impl Fser {
     pub fn prev_chapter(&mut self) {
         if self.page_index > 0 {
             self.page_index -= 1;
-            self.scroll = 0;
+            self.scroll.select_first();
             self.refresh_content();
         }
     }
@@ -203,11 +203,11 @@ impl Fser {
             .entry(self.ebook_path.clone())
             .and_modify(|bm| {
                 bm.page_index = self.page_index;
-                bm.scroll = self.scroll;
+                bm.scroll = self.scroll.selected().unwrap_or_default() as u16;
             })
             .or_insert(Bookmark {
                 page_index: self.page_index,
-                scroll: self.scroll,
+                scroll: self.scroll.selected().unwrap_or_default() as u16,
             });
         if let Err(err) = save_bookmarks(&self.bookmarks) {
             eprintln!("Failed to save bookmarks: {}", err);
