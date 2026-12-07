@@ -29,7 +29,8 @@ pub fn render_reader(fser: &mut Fser, frame: &mut Frame, area: Rect) {
         fser.cached_width = area.width;
     }
     let list = List::new(fser.cached_lines.iter().flatten().map(String::as_str))
-        .highlight_style(Modifier::REVERSED);
+        .highlight_style(Modifier::REVERSED)
+        .scroll_padding((area.height - 2) as usize);
     frame.render_stateful_widget(list, area, &mut fser.scroll);
 }
 
