@@ -19,6 +19,15 @@ cargo install --locked fser
 cargo install --git https://codeberg.org/maero/fser --locked
 ```
 
+## Configuration.
+There's no configuration screen inside fser, therefore you have to manually create and edit the config file yourself. The config file is located at:
+- `~/.config/fser/config.toml` on Linux,
+- `%LOCALAPPDATA%\maero\fser\config\config.toml` on Windows.
+
+### Config options:
+- `bookmarks` (boolean, true by default): enable or disable functionality of bookmarks.
+- `center_scroll` (boolean, true by default): whether to center the highlight line in the terminal. If disabled, will only scroll when the highlight line reaches the very bottom of the terminal.
+
 ## Usage.
 ```bash
 fser (path to epub)
