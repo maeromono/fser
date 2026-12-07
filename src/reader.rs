@@ -30,7 +30,11 @@ pub fn render_reader(fser: &mut Fser, frame: &mut Frame, area: Rect) {
     }
     let list = List::new(fser.cached_lines.iter().flatten().map(String::as_str))
         .highlight_style(Modifier::REVERSED)
-        .scroll_padding((area.height - 2) as usize);
+        .scroll_padding(if fser.config.center_scroll {
+            (area.height / 2) as usize
+        } else {
+            0
+        });
     frame.render_stateful_widget(list, area, &mut fser.scroll);
 }
 
@@ -48,9 +52,17 @@ pub fn handle_keys(fser: &mut Fser, key: &KeyEvent) {
             .select(Some(fser.scroll.selected().unwrap_or_default() - 5)),
         KeyCode::Char('g') => fser.scroll.select_first(),
         KeyCode::Char('G') => fser.scroll.select_last(),
+        KeyCode::Char('b') => {
+            if fser.config.bookmarks {
+                add_or_remove_bookmark(fser)
+            }
+        }
+        KeyCode::Char('B') => {
+            if fser.config.bookmarks {
+                fser.state = FserState::Bookmark
+            }
+        }
         KeyCode::Char('m') => fser.state = FserState::Meta,
-        KeyCode::Char('b') => add_or_remove_bookmark(fser),
-        KeyCode::Char('B') => fser.state = FserState::Bookmark,
         KeyCode::Char('?') | KeyCode::F(1) => fser.state = FserState::BindHelp,
         _ => {}
     };

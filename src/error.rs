@@ -18,7 +18,7 @@ pub fn render_error_page(fser: &mut Fser, frame: &mut Frame, area: Rect) {
     let error_message_paragraph = Paragraph::new(if let Some(error) = fser.error.clone() {
         error
     } else {
-        String::from("Unknown error")
+        String::new()
     })
     .wrap(Wrap { trim: true });
     frame.render_widget(error_paragraph, error_layout[0]);

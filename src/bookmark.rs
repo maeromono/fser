@@ -1,12 +1,10 @@
 use std::{
     collections::HashMap,
-    fs::{File, create_dir_all, read_to_string, rename},
-    io::{Error, ErrorKind, Result, Write},
-    path::PathBuf,
+    fs::{create_dir_all, read_to_string, rename},
+    io::{Error, ErrorKind, Result},
 };
 
 use crossterm::event::{KeyCode, KeyEvent};
-use directories::ProjectDirs;
 use ratatui::{
     Frame,
     layout::{Constraint, Rect},
@@ -16,7 +14,10 @@ use ratatui::{
 use serde::{Deserialize, Serialize};
 use toml::{from_str, to_string};
 
-use crate::fser::{Fser, FserState};
+use crate::{
+    common::{bookmarks_path, write},
+    fser::{Fser, FserState},
+};
 
 #[derive(Serialize, Deserialize, Default)]
 pub struct FserSave {
@@ -106,28 +107,18 @@ pub fn handle_keys(fser: &mut Fser, key: &KeyEvent) {
     }
 }
 
-fn save_path() -> Result<PathBuf> {
-    let dirs = ProjectDirs::from("sh.surge", "maeromono", "fser")
-        .ok_or_else(|| Error::new(ErrorKind::NotFound, "could not determine data directory"))?;
-    Ok(dirs.data_dir().join("bookmarks.toml"))
-}
-
 pub fn save_bookmarks(save: &FserSave) -> Result<()> {
-    let path = save_path()?;
+    let path = bookmarks_path()?;
     if let Some(parent) = path.parent() {
         create_dir_all(parent)?;
     }
     let contents = to_string(save).map_err(|err| Error::new(ErrorKind::InvalidData, err))?;
-    let tmp_path = path.with_extension("tmp");
-    let mut tmp = File::create(&tmp_path)?;
-    tmp.write_all(contents.as_bytes())?;
-    tmp.sync_all()?;
-    rename(&tmp_path, &path)?;
+    write(&path, &contents)?;
     Ok(())
 }
 
 pub fn load_bookmarks() -> Result<FserSave> {
-    let path = save_path()?;
+    let path = bookmarks_path()?;
     let contents = match read_to_string(&path) {
         Ok(contents) => contents,
         Err(err) if err.kind() == ErrorKind::NotFound => return Ok(FserSave::default()),

@@ -15,6 +15,7 @@ use rbook::Epub;
 use crate::{
     bindhelp::{self, render_bindhelp},
     bookmark::{self, Bookmark, FserSave, render_bookmarks, save_bookmarks},
+    config::FserConfig,
     error::{self, render_error_page},
     fsermain::{render_footer, render_header},
     meta::{self, render_meta},
@@ -24,6 +25,7 @@ use crate::{
 pub struct Fser {
     pub ebook: Epub,
     pub ebook_path: String,
+    pub config: FserConfig,
     pub bookmarks: FserSave,
     pub bookmarks_list: ListState,
     pub scroll: ListState,
@@ -73,6 +75,7 @@ impl Fser {
         Self {
             ebook,
             ebook_path: path,
+            config: FserConfig::default(),
             bookmarks: FserSave::default(),
             bookmarks_list: ListState::default().with_selected(Some(0)),
             scroll: ListState::default(),
@@ -198,19 +201,21 @@ impl Fser {
     }
 
     fn save_and_quit(&mut self) {
-        self.bookmarks
-            .last_state
-            .entry(self.ebook_path.clone())
-            .and_modify(|bm| {
-                bm.page_index = self.page_index;
-                bm.scroll = self.scroll.selected().unwrap_or_default() as u16;
-            })
-            .or_insert(Bookmark {
-                page_index: self.page_index,
-                scroll: self.scroll.selected().unwrap_or_default() as u16,
-            });
-        if let Err(err) = save_bookmarks(&self.bookmarks) {
-            eprintln!("Failed to save bookmarks: {}", err);
+        if self.config.bookmarks {
+            self.bookmarks
+                .last_state
+                .entry(self.ebook_path.clone())
+                .and_modify(|bm| {
+                    bm.page_index = self.page_index;
+                    bm.scroll = self.scroll.selected().unwrap_or_default() as u16;
+                })
+                .or_insert(Bookmark {
+                    page_index: self.page_index,
+                    scroll: self.scroll.selected().unwrap_or_default() as u16,
+                });
+            if let Err(err) = save_bookmarks(&self.bookmarks) {
+                eprintln!("Failed to save bookmarks: {}", err);
+            }
         }
         self.state = FserState::Quit;
     }

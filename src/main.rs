@@ -1,5 +1,7 @@
 mod bindhelp;
 mod bookmark;
+mod common;
+mod config;
 mod error;
 mod fser;
 mod fsermain;
@@ -17,6 +19,7 @@ use rbook::Epub;
 
 use crate::{
     bookmark::{FserSave, load_bookmarks},
+    config::{FserConfig, load_config},
     fser::Fser,
 };
 
@@ -41,13 +44,22 @@ fn main() {
     };
     let path_string = da_path.to_string_lossy().into_owned();
     let mut fser = Fser::new(ebook, path_string.clone());
-    fser.bookmarks = load_bookmarks().unwrap_or_else(|err| {
-        eprintln!(
-            "!! Failed to load bookmarks, falling back to defaults. Details: {}",
+    fser.config = load_config().unwrap_or_else(|err| {
+        fser.send_error(format!(
+            "Invalid configuration; defaults will be applied. Details:\n{}",
             err
-        );
-        FserSave::default()
+        ));
+        FserConfig::default()
     });
+    if fser.config.bookmarks {
+        fser.bookmarks = load_bookmarks().unwrap_or_else(|err| {
+            fser.send_error(format!(
+                "Failed to load bookmarks; falling back to defaults. Details:\n{}",
+                err
+            ));
+            FserSave::default()
+        });
+    }
     let scroll_ind: u16;
     (fser.page_index, scroll_ind) = fser
         .bookmarks
