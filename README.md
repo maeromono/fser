@@ -26,7 +26,7 @@ There's no configuration screen inside fser, therefore you have to manually crea
 
 ### Config options:
 - `bookmarks` (boolean, true by default): enable or disable functionality of bookmarks.
-- `center_scroll` (boolean, true by default): whether to center the highlight line in the terminal. If disabled, will only scroll when the highlight line reaches the very bottom of the terminal.
+- `center_scroll` (boolean, true by default): whether to center the highlight line in the terminal. If disabled, will only scroll when the highlight line reaches the very top/bottom of the terminal.
 
 ## Usage.
 ```bash
