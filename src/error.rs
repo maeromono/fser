@@ -15,21 +15,14 @@ pub fn render_error_page(fser: &mut Fser, frame: &mut Frame, area: Rect) {
             .red()
             .bold()
             .wrap(Wrap { trim: true });
-    let error_message_paragraph = Paragraph::new(if let Some(error) = fser.error.clone() {
-        error
-    } else {
-        String::new()
-    })
+    let error_message_paragraph = Paragraph::new(fser.error.clone().unwrap_or_default())
     .wrap(Wrap { trim: true });
     frame.render_widget(error_paragraph, error_layout[0]);
     frame.render_widget(error_message_paragraph, error_layout[1]);
 }
 
 pub fn handle_keys(fser: &mut Fser, key: &KeyEvent) {
-    match key.code {
-        KeyCode::Esc => {
-            fser.state = FserState::Reading;
-        }
-        _ => {}
+    if key.code == KeyCode::Esc {
+        fser.state = FserState::Reading;
     }
 }

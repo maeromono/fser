@@ -74,15 +74,15 @@ fn add_or_remove_bookmark(fser: &mut Fser) {
         scroll: fser.scroll.selected().unwrap_or_default() as u16,
     };
     let path = fser.ebook_path.clone();
-    let bookmark_added: bool;
-    match fser.bookmarks.bookmarks.entry(path) {
+    
+    let bookmark_added: bool = match fser.bookmarks.bookmarks.entry(path) {
         Entry::Occupied(mut entry) => {
             let bookmarks = entry.get_mut();
             let before = bookmarks.len();
             bookmarks.retain(|bm| {
                 !(bm.page_index == new_bookmark.page_index && bm.scroll == new_bookmark.scroll)
             });
-            bookmark_added = if bookmarks.len() == before {
+            if bookmarks.len() == before {
                 bookmarks.push(new_bookmark);
                 true
             } else {
@@ -91,9 +91,9 @@ fn add_or_remove_bookmark(fser: &mut Fser) {
         }
         Entry::Vacant(entry) => {
             entry.insert(vec![new_bookmark]);
-            bookmark_added = true;
+            true
         }
-    }
+    };
     if let Err(err) = save_bookmarks(&fser.bookmarks) {
         fser.send_error(format!("Cannot save bookmarks:\n{}", err));
     }

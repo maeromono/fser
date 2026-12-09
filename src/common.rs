@@ -21,15 +21,14 @@ pub fn config_path() -> Result<PathBuf> {
 }
 
 pub fn write(path: &Path, contents: &str) -> Result<()> {
-    if let Ok(existing) = read_to_string(path) {
-        if existing == contents {
+    if let Ok(existing) = read_to_string(path)
+        && existing == contents {
             return Ok(());
         }
-    }
     let tmp_path = path.with_extension("tmp");
     let mut tmp = File::create(&tmp_path)?;
     tmp.write_all(contents.as_bytes())?;
     tmp.sync_all()?;
-    rename(&tmp_path, &path)?;
+    rename(&tmp_path, path)?;
     Ok(())
 }
