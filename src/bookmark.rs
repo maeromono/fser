@@ -30,6 +30,7 @@ pub struct FserSave {
 pub struct Bookmark {
     pub page_index: usize,
     pub scroll: u16,
+    pub comment: Option<String>,
 }
 
 enum BookmarkAction {

@@ -72,9 +72,10 @@ fn add_or_remove_bookmark(fser: &mut Fser) {
     let new_bookmark = Bookmark {
         page_index: fser.page_index,
         scroll: fser.scroll.selected().unwrap_or_default() as u16,
+        comment: None,
     };
     let path = fser.ebook_path.clone();
-    
+
     let bookmark_added: bool = match fser.bookmarks.bookmarks.entry(path) {
         Entry::Occupied(mut entry) => {
             let bookmarks = entry.get_mut();

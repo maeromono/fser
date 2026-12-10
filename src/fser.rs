@@ -212,6 +212,7 @@ impl Fser {
                 .or_insert(Bookmark {
                     page_index: self.page_index,
                     scroll: self.scroll.selected().unwrap_or_default() as u16,
+                    comment: None,
                 });
             if let Err(err) = save_bookmarks(&self.bookmarks) {
                 eprintln!("Failed to save bookmarks: {}", err);
