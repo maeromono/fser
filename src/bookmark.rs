@@ -31,7 +31,7 @@ pub struct FserSave {
 pub struct Bookmark {
     pub page_index: usize,
     pub scroll: u16,
-    pub comment: Option<String>,
+    pub note: Option<String>,
 }
 
 enum BookmarkAction {
@@ -59,7 +59,7 @@ fn build_bookmarks(fser: &Fser) -> (Vec<String>, Vec<BookmarkAction>) {
                 "[{}/{}] {}",
                 b.page_index + 1,
                 b.scroll,
-                b.comment.clone().unwrap_or(String::from("No notes"))
+                b.note.clone().unwrap_or(String::from("No notes"))
             ));
             actions.push(BookmarkAction::Bookmark {
                 page_index: b.page_index,

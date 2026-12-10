@@ -241,7 +241,7 @@ impl FserReader {
         let new_bookmark = Bookmark {
             page_index: page,
             scroll,
-            comment: if note.is_empty() {
+            note: if note.is_empty() {
                 None
             } else {
                 Some(note.to_string())
