@@ -151,7 +151,7 @@ impl FserReader {
         if self.adding_bookmark {
             let bookmark_layout = Layout::horizontal([Constraint::Length(17), Constraint::Fill(1)])
                 .split(reader_layout[1]);
-            let note_par = Paragraph::new("Note (20 chars):").bold();
+            let note_par = Paragraph::new("Note (35 chars):").bold();
             frame.render_widget(note_par, bookmark_layout[0]);
             frame.render_widget(&self.bookmark_note_textarea, bookmark_layout[1]);
         }
@@ -169,9 +169,9 @@ impl FserReader {
                 _ => {
                     if self.bookmark_note_textarea.input(*key) {
                         let note_length = self.bookmark_note_textarea.lines()[0].len();
-                        if note_length >= 20 {
+                        if note_length >= 35 {
                             self.bookmark_note_textarea.move_cursor(CursorMove::End);
-                            let extra_chars = note_length - 20;
+                            let extra_chars = note_length - 35;
                             for _ in 0..extra_chars {
                                 self.bookmark_note_textarea.input(KeyEvent {
                                     code: KeyCode::Backspace,
