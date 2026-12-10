@@ -44,7 +44,7 @@ impl FserReader {
         self.ebook_title.clone()
     }
 
-    pub fn meta(&self) -> EpubMetadata {
+    pub fn meta(&self) -> EpubMetadata<'_> {
         self.ebook.metadata()
     }
 
@@ -82,10 +82,6 @@ impl FserReader {
 
     pub fn jump_to_top(&mut self) {
         self.scroll.select_first();
-    }
-
-    pub fn jump_to_bottom(&mut self) {
-        self.scroll.select_last();
     }
 
     pub fn jump_to_line(&mut self, line_offset: usize) {

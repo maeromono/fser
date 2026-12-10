@@ -1,25 +1,11 @@
-use std::{
-    fmt::{Display, Formatter},
-    io::Result,
-};
+use std::fmt::{Display, Formatter};
 
-use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind};
-use ratatui::{
-    DefaultTerminal, Frame,
-    layout::{Constraint, Layout},
-    style::Stylize,
-    widgets::{ListState, Paragraph},
-};
-use rbook::{Epub, epub::reader::EpubReader};
+use ratatui::widgets::ListState;
 
 use crate::{
-    bindhelp::{self, render_bindhelp},
-    bookmark::{self, Bookmark, FserSave, render_bookmarks, save_bookmarks},
+    bookmark::{Bookmark, FserSave, save_bookmarks},
     config::FserConfig,
-    error::{self, render_error_page},
-    fsermain::{render_footer, render_header},
-    meta::{self, render_meta},
-    reader::{self, FserReader},
+    reader::FserReader,
 };
 
 pub struct Fser {
