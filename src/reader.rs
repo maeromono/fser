@@ -123,19 +123,20 @@ impl FserReader {
             frame.render_widget(error, area);
             return;
         };
+        let reader_layout = Layout::vertical([
+            Constraint::Fill(1),
+            Constraint::Length(if self.adding_bookmark { 1 } else { 0 }),
+        ])
+        .split(area);
+        let reader_area = reader_layout[0].centered_horizontally(Constraint::Max(75));
         if self.cached_lines.is_none() || self.cached_width != area.width {
-            let Ok(parsed) = from_read(Cursor::new(content.as_bytes()), area.width as usize) else {
+            let Ok(parsed) = from_read(Cursor::new(content.as_bytes()), 75) else {
                 return;
             };
             let lines: Vec<String> = parsed.lines().map(|l| l.to_string()).collect();
             self.cached_lines = Some(lines);
             self.cached_width = area.width;
         }
-        let reader_layout = Layout::vertical([
-            Constraint::Fill(1),
-            Constraint::Length(if self.adding_bookmark { 1 } else { 0 }),
-        ])
-        .split(area);
         let list = List::new(self.cached_lines.iter().flatten().map(String::as_str))
             .highlight_style(Modifier::REVERSED)
             .scroll_padding(if fser.config.center_scroll {
@@ -143,7 +144,7 @@ impl FserReader {
             } else {
                 0
             });
-        frame.render_stateful_widget(list, reader_layout[0], &mut self.line_offset);
+        frame.render_stateful_widget(list, reader_area, &mut self.line_offset);
         if self.adding_bookmark {
             let bookmark_layout = Layout::horizontal([Constraint::Length(17), Constraint::Fill(1)])
                 .split(reader_layout[1]);

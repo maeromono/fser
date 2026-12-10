@@ -33,10 +33,10 @@ pub fn run(fser: &mut Fser, reader: &mut FserReader, term: &mut DefaultTerminal)
 
 fn render(fser: &mut Fser, reader: &mut FserReader, frame: &mut Frame) {
     let area = frame.area();
-    if area.width < 40 || area.height < 25 {
+    if area.width < 75 || area.height < 25 {
         // vv terminal too small text
         let ttst = Paragraph::new(format!(
-            "Terminal too small\nRequired 40x25\nCurrent {}x{}",
+            "Terminal too small\nRequired 75x25\nCurrent {}x{}",
             area.width, area.height
         ))
         .red()
