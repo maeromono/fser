@@ -128,7 +128,10 @@ impl FserReader {
             Constraint::Length(if self.adding_bookmark { 1 } else { 0 }),
         ])
         .split(area);
-        let reader_area = reader_layout[0].centered_horizontally(Constraint::Max(76));
+        let reader_area = reader_layout[0].centered(
+            Constraint::Max(76),
+            Constraint::Max(fser.config.reader_height),
+        );
         if self.cached_lines.is_none() || self.cached_width != area.width {
             let Ok(parsed) = from_read(Cursor::new(content.as_bytes()), 76) else {
                 return;

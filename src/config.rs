@@ -12,6 +12,7 @@ use crate::common::config_path;
 pub struct FserConfig {
     pub bookmarks: bool,
     pub center_scroll: bool,
+    pub reader_height: u16,
 }
 
 impl Default for FserConfig {
@@ -19,6 +20,7 @@ impl Default for FserConfig {
         Self {
             bookmarks: true,
             center_scroll: true,
+            reader_height: 100,
         }
     }
 }

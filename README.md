@@ -27,6 +27,7 @@ There's no configuration screen inside fser, therefore you have to manually crea
 ### Config options:
 - `bookmarks` (boolean, true by default): enable or disable functionality of bookmarks.
 - `center_scroll` (boolean, true by default): whether to center the highlight line in the terminal. If disabled, will only scroll when the highlight line reaches the very top/bottom of the terminal.
+- `reader_height` (u16, 100 by default): how many lines of content will be displayed in the reader.
 
 ## Usage.
 ```bash
@@ -50,9 +51,6 @@ More arguments may or may not come in future updates.
 - [X] Separate ebook metadata page
 - [X] Bookmarking support
 - [ ] ???
-
-## Notes.
-- fser currently assumes consistent terminal width. If you bookmark a line and then reopen fser in a thinner terminal, the bookmarks may drift. This will be resolved once I figure it out. You can help, too. [ ] ???
 
 ## License.
 GPL-3.0 only. Read more in [the license file](https://codeberg.org/maero/fser/src/branch/main/LICENSE.md).
