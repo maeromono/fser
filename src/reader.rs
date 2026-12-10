@@ -153,6 +153,7 @@ impl FserReader {
     pub fn handle_keys(&mut self, fser: &mut Fser, key: &KeyEvent) {
         if self.adding_bookmark {
             match key.code {
+                KeyCode::Esc => self.adding_bookmark = false,
                 KeyCode::Enter => {
                     if self.adding_bookmark {
                         self.add_or_remove_bookmark(fser);
@@ -179,6 +180,7 @@ impl FserReader {
             return;
         }
         match key.code {
+            KeyCode::Char('q') => fser.save_and_quit(self),
             KeyCode::Char('n') => self.next_chapter(),
             KeyCode::Char('p') => self.prev_chapter(),
             KeyCode::Char('j') | KeyCode::Down => self.scroll.select_next(),
@@ -208,6 +210,21 @@ impl FserReader {
     }
 
     fn add_or_remove_bookmark(&mut self, fser: &mut Fser) {
+        let path = fser.ebook_path.clone();
+        let page = self.page_index;
+        let scroll = self.scroll.selected().unwrap_or_default() as u16;
+        if let Entry::Occupied(mut entry) = fser.bookmarks.bookmarks.entry(path) {
+            let bookmarks = entry.get_mut();
+            let before = bookmarks.len();
+            bookmarks.retain(|bm| !(bm.page_index == page && bm.scroll == scroll));
+            if bookmarks.len() != before {
+                if let Err(err) = save_bookmarks(&fser.bookmarks) {
+                    fser.send_error(format!("Cannot save bookmarks:\n{}", err));
+                }
+                fser.send_footer_notif("Bookmark deleted".to_string());
+                return;
+            }
+        }
         if !self.adding_bookmark {
             self.adding_bookmark = true;
             return;
@@ -215,8 +232,8 @@ impl FserReader {
         self.adding_bookmark = false;
         let note = self.bookmark_note_textarea.lines()[0].trim();
         let new_bookmark = Bookmark {
-            page_index: self.page_index,
-            scroll: self.scroll.selected().unwrap_or_default() as u16,
+            page_index: page,
+            scroll,
             comment: if note.is_empty() {
                 None
             } else {
@@ -227,16 +244,8 @@ impl FserReader {
         let bookmark_added: bool = match fser.bookmarks.bookmarks.entry(path) {
             Entry::Occupied(mut entry) => {
                 let bookmarks = entry.get_mut();
-                let before = bookmarks.len();
-                bookmarks.retain(|bm| {
-                    !(bm.page_index == new_bookmark.page_index && bm.scroll == new_bookmark.scroll)
-                });
-                if bookmarks.len() == before {
-                    bookmarks.push(new_bookmark);
-                    true
-                } else {
-                    false
-                }
+                bookmarks.push(new_bookmark);
+                true
             }
             Entry::Vacant(entry) => {
                 entry.insert(vec![new_bookmark]);
@@ -248,7 +257,7 @@ impl FserReader {
         }
         fser.send_footer_notif(format!(
             "Bookmark {}",
-            if bookmark_added { "added" } else { "deleted" },
+            if bookmark_added { "added" } else { "deleted" }
         ));
         self.bookmark_note_textarea = TextArea::default();
     }
