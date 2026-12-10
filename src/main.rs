@@ -4,6 +4,7 @@ mod common;
 mod config;
 mod error;
 mod fser;
+mod fsercore;
 mod fsermain;
 mod meta;
 mod reader;
@@ -21,6 +22,7 @@ use crate::{
     bookmark::{FserSave, load_bookmarks},
     config::{FserConfig, load_config},
     fser::Fser,
+    reader::FserReader,
 };
 
 fn main() {
@@ -43,7 +45,8 @@ fn main() {
         exit(1);
     };
     let path_string = da_path.to_string_lossy().into_owned();
-    let mut fser = Fser::new(ebook, path_string.clone());
+    let mut fser = Fser::new(path_string.clone());
+    let mut reader = FserReader::new(ebook);
     fser.config = load_config().unwrap_or_else(|err| {
         fser.send_error(format!(
             "Invalid configuration; defaults will be applied. Details:\n{}",
@@ -60,16 +63,16 @@ fn main() {
             FserSave::default()
         });
     }
-    let scroll_ind: u16;
-    (fser.page_index, scroll_ind) = fser
+    let (page, line_offset): (usize, u16) = fser
         .bookmarks
         .last_state
         .get(&path_string)
         .map(|b| (b.page_index, b.scroll))
         .unwrap_or_else(|| (0, 0));
-    fser.scroll.select(Some(scroll_ind as usize));
-    fser.current_content = fser.load_chapter();
-    if let Err(err) = run(|term| fser.run(term)) {
+    reader.jump_to(page, line_offset.into());
+    let content = reader.load_chapter().unwrap_or(String::from("Load failed"));
+    reader.set_content(content);
+    if let Err(err) = run(|term| fsercore::run(&mut fser, &mut reader, term)) {
         eprintln!("!! Terminal error: {}", err);
         exit(1);
     }

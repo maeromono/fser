@@ -17,6 +17,7 @@ use toml::{from_str, to_string};
 use crate::{
     common::{bookmarks_path, write},
     fser::{Fser, FserState},
+    reader::FserReader,
 };
 
 #[derive(Serialize, Deserialize, Default)]
@@ -71,7 +72,7 @@ pub fn render_bookmarks(fser: &mut Fser, frame: &mut Frame, area: Rect) {
     frame.render_stateful_widget(list, bm_area, &mut fser.bookmarks_list);
 }
 
-pub fn handle_keys(fser: &mut Fser, key: &KeyEvent) {
+pub fn handle_keys(fser: &mut Fser, reader: &mut FserReader, key: &KeyEvent) {
     match key.code {
         KeyCode::Char('B') | KeyCode::Esc => fser.state = FserState::Reading,
         KeyCode::Char('j') | KeyCode::Down => fser.bookmarks_list.select_next(),
@@ -83,21 +84,21 @@ pub fn handle_keys(fser: &mut Fser, key: &KeyEvent) {
             {
                 match action {
                     BookmarkAction::FirstPage => {
-                        if fser.page_index != 0 {
-                            fser.jump_to_chapter(0);
+                        if reader.page_index != 0 {
+                            reader.jump_to_chapter(0);
                         }
-                        fser.scroll.select_first();
+                        reader.scroll.select_first();
                     }
                     BookmarkAction::ContinueReading => {
                         if let Some(state) = fser.bookmarks.last_state.get(&fser.ebook_path) {
                             let (page_index, scroll) = (state.page_index, state.scroll);
-                            fser.jump_to_chapter(page_index);
-                            fser.scroll.select(Some(scroll as usize));
+                            reader.jump_to_chapter(page_index);
+                            reader.scroll.select(Some(scroll as usize));
                         }
                     }
                     BookmarkAction::Bookmark { page_index, scroll } => {
-                        fser.jump_to_chapter(*page_index);
-                        fser.scroll.select(Some(*scroll as usize));
+                        reader.jump_to_chapter(*page_index);
+                        reader.scroll.select(Some(*scroll as usize));
                     }
                 }
             }
