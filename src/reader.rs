@@ -21,8 +21,8 @@ pub struct FserReader {
     ebook: Epub,
     ebook_title: String,
     current_content: Option<String>,
-    page_index: usize,
-    scroll: ListState,
+    chapter_index: usize,
+    line_offset: ListState,
     cached_lines: Option<Vec<String>>,
     cached_width: u16,
     adding_bookmark: bool,
@@ -56,12 +56,15 @@ impl FserReader {
     }
 
     pub fn highlight(&self) -> (usize, usize) {
-        (self.page_index, self.scroll.selected().unwrap_or_default())
+        (
+            self.chapter_index,
+            self.line_offset.selected().unwrap_or_default(),
+        )
     }
 
     pub fn jump_to(&mut self, page: usize, line_offset: usize) {
-        self.page_index = page;
-        self.scroll.select(Some(line_offset));
+        self.chapter_index = page;
+        self.line_offset.select(Some(line_offset));
     }
 
     pub fn set_content(&mut self, content: String) {
@@ -70,7 +73,7 @@ impl FserReader {
 
     pub fn load_chapter(&mut self) -> Option<String> {
         let mut reader = self.ebook.reader();
-        let content = reader.read(self.page_index).ok()?;
+        let content = reader.read(self.chapter_index).ok()?;
         Some(content.content().to_owned())
     }
 
@@ -78,31 +81,31 @@ impl FserReader {
         if index >= self.spine_len() {
             return;
         }
-        self.page_index = index;
-        self.scroll.select_first();
+        self.chapter_index = index;
+        self.line_offset.select_first();
         self.refresh_content();
     }
 
     pub fn jump_to_top(&mut self) {
-        self.scroll.select_first();
+        self.line_offset.select_first();
     }
 
     pub fn jump_to_line(&mut self, line_offset: usize) {
-        self.scroll.select(Some(line_offset));
+        self.line_offset.select(Some(line_offset));
     }
 
     pub fn next_chapter(&mut self) {
-        if self.page_index + 1 < self.spine_len() {
-            self.page_index += 1;
-            self.scroll.select_first();
+        if self.chapter_index + 1 < self.spine_len() {
+            self.chapter_index += 1;
+            self.line_offset.select_first();
             self.refresh_content();
         }
     }
 
     pub fn prev_chapter(&mut self) {
-        if self.page_index > 0 {
-            self.page_index -= 1;
-            self.scroll.select_first();
+        if self.chapter_index > 0 {
+            self.chapter_index -= 1;
+            self.line_offset.select_first();
             self.refresh_content();
         }
     }
@@ -140,7 +143,7 @@ impl FserReader {
             } else {
                 0
             });
-        frame.render_stateful_widget(list, reader_layout[0], &mut self.scroll);
+        frame.render_stateful_widget(list, reader_layout[0], &mut self.line_offset);
         if self.adding_bookmark {
             let bookmark_layout = Layout::horizontal([Constraint::Length(16), Constraint::Fill(1)])
                 .split(reader_layout[1]);
@@ -183,16 +186,16 @@ impl FserReader {
             KeyCode::Char('q') => fser.save_and_quit(self),
             KeyCode::Char('n') => self.next_chapter(),
             KeyCode::Char('p') => self.prev_chapter(),
-            KeyCode::Char('j') | KeyCode::Down => self.scroll.select_next(),
+            KeyCode::Char('j') | KeyCode::Down => self.line_offset.select_next(),
             KeyCode::Char('d') => self
-                .scroll
-                .select(Some(self.scroll.selected().unwrap_or_default() + 5)),
-            KeyCode::Char('k') | KeyCode::Up => self.scroll.select_previous(),
+                .line_offset
+                .select(Some(self.line_offset.selected().unwrap_or_default() + 5)),
+            KeyCode::Char('k') | KeyCode::Up => self.line_offset.select_previous(),
             KeyCode::Char('u') => self
-                .scroll
-                .select(Some(self.scroll.selected().unwrap_or_default() - 5)),
-            KeyCode::Char('g') => self.scroll.select_first(),
-            KeyCode::Char('G') => self.scroll.select_last(),
+                .line_offset
+                .select(Some(self.line_offset.selected().unwrap_or_default() - 5)),
+            KeyCode::Char('g') => self.line_offset.select_first(),
+            KeyCode::Char('G') => self.line_offset.select_last(),
             KeyCode::Char('b') => {
                 if fser.config.bookmarks {
                     self.add_or_remove_bookmark(fser)
@@ -211,8 +214,8 @@ impl FserReader {
 
     fn add_or_remove_bookmark(&mut self, fser: &mut Fser) {
         let path = fser.ebook_path.clone();
-        let page = self.page_index;
-        let scroll = self.scroll.selected().unwrap_or_default() as u16;
+        let page = self.chapter_index;
+        let scroll = self.line_offset.selected().unwrap_or_default() as u16;
         if let Entry::Occupied(mut entry) = fser.bookmarks.bookmarks.entry(path) {
             let bookmarks = entry.get_mut();
             let before = bookmarks.len();
