@@ -79,7 +79,7 @@ impl Fser {
                 .or_insert(Bookmark {
                     page_index,
                     scroll: scroll as u16,
-                    comment: None,
+                    note: None,
                 });
             if let Err(err) = save_bookmarks(&self.bookmarks) {
                 eprintln!("Failed to save bookmarks: {}", err);
