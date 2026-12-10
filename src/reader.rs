@@ -145,7 +145,7 @@ impl FserReader {
             });
         frame.render_stateful_widget(list, reader_layout[0], &mut self.line_offset);
         if self.adding_bookmark {
-            let bookmark_layout = Layout::horizontal([Constraint::Length(16), Constraint::Fill(1)])
+            let bookmark_layout = Layout::horizontal([Constraint::Length(17), Constraint::Fill(1)])
                 .split(reader_layout[1]);
             let note_par = Paragraph::new("Note (20 chars):").bold();
             frame.render_widget(note_par, bookmark_layout[0]);
