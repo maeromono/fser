@@ -59,7 +59,7 @@ fn build_bookmarks(fser: &Fser) -> (Vec<String>, Vec<BookmarkAction>) {
                 "[{}/{}] {}",
                 b.page_index + 1,
                 b.scroll,
-                b.note.clone().unwrap_or(String::from("No notes"))
+                b.note.clone().unwrap_or(String::from("No note"))
             ));
             actions.push(BookmarkAction::Bookmark {
                 page_index: b.page_index,
