@@ -111,7 +111,7 @@ impl FserReader {
         self.cached_lines = None;
     }
 
-    pub fn render(&mut self, fser: &mut Fser, frame: &mut Frame, area: Rect) {
+    pub fn render(&mut self, fser: &Fser, frame: &mut Frame, area: Rect) {
         let Some(content) = &self.current_content else {
             let error = Paragraph::new("Load failed").red().bold();
             frame.render_widget(error, area);

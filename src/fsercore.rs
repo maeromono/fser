@@ -49,22 +49,22 @@ fn render(fser: &mut Fser, reader: &mut FserReader, frame: &mut Frame) {
             Constraint::Length(1),
         ])
         .split(area.centered_horizontally(Constraint::Max(100)));
-        render_header(&reader, frame, main_layout[0]);
+        render_header(reader, frame, main_layout[0]);
         match fser.state {
             FserState::Bookmark => render_bookmarks(fser, frame, main_layout[1]),
             FserState::BindHelp => render_bindhelp(fser, frame, main_layout[1]),
             FserState::Reading => reader.render(fser, frame, main_layout[1]),
-            FserState::Meta => render_meta(&reader, frame, main_layout[1]),
+            FserState::Meta => render_meta(reader, frame, main_layout[1]),
             FserState::Error => render_error_page(fser, frame, main_layout[1]),
             _ => {}
         }
-        render_footer(fser, &reader, frame, main_layout[2]);
+        render_footer(fser, reader, frame, main_layout[2]);
     }
 }
 
 fn handle_keys(fser: &mut Fser, reader: &mut FserReader, key: &KeyEvent) {
     match key.code {
-        KeyCode::Char('q') => fser.save_and_quit(&reader),
+        KeyCode::Char('q') => fser.save_and_quit(reader),
         _ => match fser.state {
             FserState::Bookmark => bookmark::handle_keys(fser, reader, key),
             FserState::BindHelp => bindhelp::handle_keys(fser, key),

@@ -77,7 +77,7 @@ impl Fser {
                     bm.scroll = scroll as u16;
                 })
                 .or_insert(Bookmark {
-                    page_index: page_index,
+                    page_index,
                     scroll: scroll as u16,
                     comment: None,
                 });
