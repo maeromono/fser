@@ -1,13 +1,14 @@
 use std::{collections::hash_map::Entry, io::Cursor};
 
-use crossterm::event::{KeyCode, KeyEvent};
+use crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyEventState, KeyModifiers};
 use html2text::from_read;
 use ratatui::{
     Frame,
-    layout::Rect,
+    layout::{Constraint, Layout, Rect},
     style::{Modifier, Stylize},
     widgets::{List, ListState, Paragraph},
 };
+use ratatui_textarea::{CursorMove, TextArea};
 use rbook::{Epub, epub::metadata::EpubMetadata};
 
 use crate::{
@@ -24,6 +25,8 @@ pub struct FserReader {
     scroll: ListState,
     cached_lines: Option<Vec<String>>,
     cached_width: u16,
+    adding_bookmark: bool,
+    bookmark_note_textarea: TextArea<'static>,
 }
 
 impl FserReader {
@@ -113,7 +116,7 @@ impl FserReader {
 
     pub fn render(&mut self, fser: &Fser, frame: &mut Frame, area: Rect) {
         let Some(content) = &self.current_content else {
-            let error = Paragraph::new("Load failed").red().bold();
+            let error = Paragraph::new("No content...").red().bold();
             frame.render_widget(error, area);
             return;
         };
@@ -125,6 +128,11 @@ impl FserReader {
             self.cached_lines = Some(lines);
             self.cached_width = area.width;
         }
+        let reader_layout = Layout::vertical([
+            Constraint::Fill(1),
+            Constraint::Length(if self.adding_bookmark { 1 } else { 0 }),
+        ])
+        .split(area);
         let list = List::new(self.cached_lines.iter().flatten().map(String::as_str))
             .highlight_style(Modifier::REVERSED)
             .scroll_padding(if fser.config.center_scroll {
@@ -132,10 +140,44 @@ impl FserReader {
             } else {
                 0
             });
-        frame.render_stateful_widget(list, area, &mut self.scroll);
+        frame.render_stateful_widget(list, reader_layout[0], &mut self.scroll);
+        if self.adding_bookmark {
+            let bookmark_layout = Layout::horizontal([Constraint::Length(16), Constraint::Fill(1)])
+                .split(reader_layout[1]);
+            let note_par = Paragraph::new("Note (20 chars):").bold();
+            frame.render_widget(note_par, bookmark_layout[0]);
+            frame.render_widget(&self.bookmark_note_textarea, bookmark_layout[1]);
+        }
     }
 
     pub fn handle_keys(&mut self, fser: &mut Fser, key: &KeyEvent) {
+        if self.adding_bookmark {
+            match key.code {
+                KeyCode::Enter => {
+                    if self.adding_bookmark {
+                        self.add_or_remove_bookmark(fser);
+                    }
+                }
+                _ => {
+                    if self.bookmark_note_textarea.input(*key) {
+                        let note_length = self.bookmark_note_textarea.lines()[0].len();
+                        if note_length >= 20 {
+                            self.bookmark_note_textarea.move_cursor(CursorMove::End);
+                            let extra_chars = note_length - 20;
+                            for _ in 0..extra_chars {
+                                self.bookmark_note_textarea.input(KeyEvent {
+                                    code: KeyCode::Backspace,
+                                    modifiers: KeyModifiers::NONE,
+                                    kind: KeyEventKind::Press,
+                                    state: KeyEventState::empty(),
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+            return;
+        }
         match key.code {
             KeyCode::Char('n') => self.next_chapter(),
             KeyCode::Char('p') => self.prev_chapter(),
@@ -166,10 +208,20 @@ impl FserReader {
     }
 
     fn add_or_remove_bookmark(&mut self, fser: &mut Fser) {
+        if !self.adding_bookmark {
+            self.adding_bookmark = true;
+            return;
+        }
+        self.adding_bookmark = false;
+        let note = self.bookmark_note_textarea.lines()[0].trim();
         let new_bookmark = Bookmark {
             page_index: self.page_index,
             scroll: self.scroll.selected().unwrap_or_default() as u16,
-            comment: None,
+            comment: if note.is_empty() {
+                None
+            } else {
+                Some(note.to_string())
+            },
         };
         let path = fser.ebook_path.clone();
         let bookmark_added: bool = match fser.bookmarks.bookmarks.entry(path) {
@@ -198,5 +250,6 @@ impl FserReader {
             "Bookmark {}",
             if bookmark_added { "added" } else { "deleted" },
         ));
+        self.bookmark_note_textarea = TextArea::default();
     }
 }

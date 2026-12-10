@@ -55,7 +55,12 @@ fn build_bookmarks(fser: &Fser) -> (Vec<String>, Vec<BookmarkAction>) {
     }
     if let Some(bookmarks) = fser.bookmarks.bookmarks.get(&fser.ebook_path) {
         for b in bookmarks {
-            items.push(format!("Bookmark {}/{}", b.page_index + 1, b.scroll));
+            items.push(format!(
+                "[{}/{}] {}",
+                b.page_index + 1,
+                b.scroll,
+                b.comment.clone().unwrap_or(String::from("No notes"))
+            ));
             actions.push(BookmarkAction::Bookmark {
                 page_index: b.page_index,
                 scroll: b.scroll,
