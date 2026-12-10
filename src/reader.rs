@@ -8,7 +8,7 @@ use ratatui::{
     style::{Modifier, Stylize},
     widgets::{List, ListState, Paragraph},
 };
-use rbook::Epub;
+use rbook::{Epub, epub::metadata::EpubMetadata};
 
 use crate::{
     bookmark::{Bookmark, save_bookmarks},
@@ -44,6 +44,10 @@ impl FserReader {
         self.ebook_title.clone()
     }
 
+    pub fn meta(&self) -> EpubMetadata {
+        self.ebook.metadata()
+    }
+
     pub fn spine_len(&self) -> usize {
         self.ebook.spine().len()
     }
@@ -74,6 +78,18 @@ impl FserReader {
         self.page_index = index;
         self.scroll.select_first();
         self.refresh_content();
+    }
+
+    pub fn jump_to_top(&mut self) {
+        self.scroll.select_first();
+    }
+
+    pub fn jump_to_bottom(&mut self) {
+        self.scroll.select_last();
+    }
+
+    pub fn jump_to_line(&mut self, line_offset: usize) {
+        self.scroll.select(Some(line_offset));
     }
 
     pub fn next_chapter(&mut self) {

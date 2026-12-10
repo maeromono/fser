@@ -84,21 +84,21 @@ pub fn handle_keys(fser: &mut Fser, reader: &mut FserReader, key: &KeyEvent) {
             {
                 match action {
                     BookmarkAction::FirstPage => {
-                        if reader.page_index != 0 {
+                        if reader.highlight().0 != 0 {
                             reader.jump_to_chapter(0);
                         }
-                        reader.scroll.select_first();
+                        reader.jump_to_top();
                     }
                     BookmarkAction::ContinueReading => {
                         if let Some(state) = fser.bookmarks.last_state.get(&fser.ebook_path) {
                             let (page_index, scroll) = (state.page_index, state.scroll);
                             reader.jump_to_chapter(page_index);
-                            reader.scroll.select(Some(scroll as usize));
+                            reader.jump_to_line(scroll as usize);
                         }
                     }
                     BookmarkAction::Bookmark { page_index, scroll } => {
                         reader.jump_to_chapter(*page_index);
-                        reader.scroll.select(Some(*scroll as usize));
+                        reader.jump_to_line(*scroll as usize);
                     }
                 }
             }

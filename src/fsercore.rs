@@ -54,11 +54,11 @@ fn render(fser: &mut Fser, reader: &mut FserReader, frame: &mut Frame) {
             FserState::Bookmark => render_bookmarks(fser, frame, main_layout[1]),
             FserState::BindHelp => render_bindhelp(fser, frame, main_layout[1]),
             FserState::Reading => reader.render(fser, frame, main_layout[1]),
-            FserState::Meta => render_meta(fser, frame, main_layout[1]),
+            FserState::Meta => render_meta(&reader, frame, main_layout[1]),
             FserState::Error => render_error_page(fser, frame, main_layout[1]),
             _ => {}
         }
-        render_footer(fser, frame, main_layout[2]);
+        render_footer(fser, &reader, frame, main_layout[2]);
     }
 }
 

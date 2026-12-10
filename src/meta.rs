@@ -5,10 +5,13 @@ use ratatui::{
     widgets::{Paragraph, Wrap},
 };
 
-use crate::fser::{Fser, FserState};
+use crate::{
+    fser::{Fser, FserState},
+    reader::FserReader,
+};
 
-pub fn render_meta(fser: &mut Fser, frame: &mut Frame, area: Rect) {
-    let meta = fser.ebook.metadata();
+pub fn render_meta(reader: &FserReader, frame: &mut Frame, area: Rect) {
+    let meta = reader.meta();
     let description = meta
         .description()
         .map(|desc| desc.value().to_string())
