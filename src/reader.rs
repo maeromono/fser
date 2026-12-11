@@ -6,6 +6,7 @@ use ratatui::{
     Frame,
     layout::{Constraint, Layout, Rect},
     style::{Modifier, Stylize},
+    text::Line,
     widgets::{List, ListState, Paragraph},
 };
 use ratatui_textarea::{CursorMove, TextArea};
@@ -27,6 +28,7 @@ pub struct FserReader {
     cached_width: u16,
     adding_bookmark: bool,
     bookmark_note_textarea: TextArea<'static>,
+    cached_reader_lines: List<'static>,
 }
 
 impl FserReader {
@@ -139,15 +141,13 @@ impl FserReader {
             let lines: Vec<String> = parsed.lines().map(|l| l.to_string()).collect();
             self.cached_lines = Some(lines);
             self.cached_width = area.width;
+            self.reinit_cached_lines(fser.config.center_scroll, fser.config.reader_height);
         }
-        let list = List::new(self.cached_lines.iter().flatten().map(String::as_str))
-            .highlight_style(Modifier::REVERSED)
-            .scroll_padding(if fser.config.center_scroll {
-                (area.height / 2) as usize
-            } else {
-                0
-            });
-        frame.render_stateful_widget(list, reader_area, &mut self.line_offset);
+        frame.render_stateful_widget(
+            &self.cached_reader_lines,
+            reader_area,
+            &mut self.line_offset,
+        );
         if self.adding_bookmark {
             let bookmark_layout = Layout::horizontal([Constraint::Length(17), Constraint::Fill(1)])
                 .split(reader_layout[1]);
@@ -267,5 +267,21 @@ impl FserReader {
             if bookmark_added { "added" } else { "deleted" }
         ));
         self.bookmark_note_textarea = TextArea::default();
+    }
+
+    fn reinit_cached_lines(&mut self, center_scroll: bool, height: u16) {
+        let lines: Vec<Line<'static>> = self
+            .cached_lines
+            .iter()
+            .flatten()
+            .map(|s| Line::raw(s.clone()))
+            .collect();
+        self.cached_reader_lines = List::new(lines)
+            .highlight_style(Modifier::REVERSED)
+            .scroll_padding(if center_scroll {
+                (height / 2) as usize
+            } else {
+                0
+            });
     }
 }
