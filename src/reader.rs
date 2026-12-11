@@ -24,11 +24,11 @@ pub struct FserReader {
     current_content: Option<String>,
     chapter_index: usize,
     line_offset: ListState,
-    cached_lines: Option<Vec<String>>,
+    cached_reader_lines: List<'static>,
     cached_width: u16,
     adding_bookmark: bool,
     bookmark_note_textarea: TextArea<'static>,
-    cached_reader_lines: List<'static>,
+    reader_cache_validated: bool,
 }
 
 impl FserReader {
@@ -116,7 +116,7 @@ impl FserReader {
         if let Some(content) = self.load_chapter() {
             self.current_content = Some(content);
         }
-        self.cached_lines = None;
+        self.invalidate_cache();
     }
 
     pub fn render(&mut self, fser: &Fser, frame: &mut Frame, area: Rect) {
@@ -134,14 +134,14 @@ impl FserReader {
             Constraint::Max(76),
             Constraint::Max(fser.config.reader_height),
         );
-        if self.cached_lines.is_none() || self.cached_width != area.width {
+        if !self.reader_cache_validated {
             let Ok(parsed) = from_read(Cursor::new(content.as_bytes()), 76) else {
                 return;
             };
-            let lines: Vec<String> = parsed.lines().map(|l| l.to_string()).collect();
-            self.cached_lines = Some(lines);
+            let lines: Vec<Line> = parsed.lines().map(|s| Line::raw(s.to_owned())).collect();
             self.cached_width = area.width;
-            self.reinit_cached_lines(fser.config.center_scroll, fser.config.reader_height);
+            self.reinit_cached_lines(lines, fser.config.center_scroll, fser.config.reader_height);
+            self.validate_cache();
         }
         frame.render_stateful_widget(
             &self.cached_reader_lines,
@@ -269,13 +269,15 @@ impl FserReader {
         self.bookmark_note_textarea = TextArea::default();
     }
 
-    fn reinit_cached_lines(&mut self, center_scroll: bool, height: u16) {
-        let lines: Vec<Line<'static>> = self
-            .cached_lines
-            .iter()
-            .flatten()
-            .map(|s| Line::raw(s.clone()))
-            .collect();
+    fn invalidate_cache(&mut self) {
+        self.reader_cache_validated = false;
+    }
+
+    fn validate_cache(&mut self) {
+        self.reader_cache_validated = true; // xd
+    }
+
+    fn reinit_cached_lines(&mut self, lines: Vec<Line<'static>>, center_scroll: bool, height: u16) {
         self.cached_reader_lines = List::new(lines)
             .highlight_style(Modifier::REVERSED)
             .scroll_padding(if center_scroll {
